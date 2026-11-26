@@ -1,4 +1,3 @@
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -8,6 +7,7 @@ typedef struct
     char marca[51];
     unsigned int reg;
     float amargor;
+    int aktiv;
 } Bier;
 
 
@@ -17,7 +17,6 @@ void sehen(Bier *v, int pos)
     printf("Registro: %u\n", v[pos].reg);
     printf("Amargor: %.2f%%\n", v[pos].amargor);
 }
-
 
 
 void entitylesen(Bier *v)
@@ -30,15 +29,14 @@ void entitylesen(Bier *v)
 
     printf("Digite o percentual de amargor: ");
     scanf("%f", &v->amargor);
-}
 
+    v->aktiv = 1;
+}
 
 
 void Deaktivieren(Bier *v, int pos)
 {
-    strcpy(v[pos].marca, "n/d");
-    v[pos].reg = 0;
-    v[pos].amargor = 0;
+    v[pos].aktiv = 0;
 }
 
 
@@ -61,7 +59,6 @@ void Insertionsort(Bier *v, int n)
         v[j + 1] = chave;
     }
 }
-
 
 
 int Binaersuchen(Bier *v, int anfang, int ende,
@@ -111,7 +108,7 @@ void Einfuegen(Bier **v, int *n, int *kapazitat)
 
     printf("\n--- Novo cadastro ---\n");
 
-    Bier novo;
+    Bier novo = {0};
     entitylesen(&novo);
 
     if (novo.reg == 0)
@@ -126,7 +123,7 @@ void Einfuegen(Bier **v, int *n, int *kapazitat)
         return;
     }
 
-    *v[*n] = novo;
+    (*v)[*n] = novo;
     (*n)++;
 
     Insertionsort(*v, *n);
@@ -135,8 +132,7 @@ void Einfuegen(Bier **v, int *n, int *kapazitat)
 }
 
 
-
-void SuchenMenu(Bier *v, int n)
+void SuchenReg(Bier *v, int n)
 {
     unsigned int reg;
 
@@ -145,9 +141,11 @@ void SuchenMenu(Bier *v, int n)
 
     int pos = Binaersuchen(v, 0, n - 1, reg);
 
-    if (pos != -1 && reg != 0)
+    if (pos != -1 && v[pos].aktiv == 1)
     {
-        printf("\nCerveja encontrada!\n\n");
+        printf("\nCerveja encontrada!\n");
+        printf("Indice no vetor: %d\n\n", pos);
+
         sehen(v, pos);
     }
     else
@@ -156,6 +154,78 @@ void SuchenMenu(Bier *v, int n)
     }
 }
 
+
+void SuchenMarke(Bier *v, int n)
+{
+    char nome[51];
+    int encontrou = 0;
+
+    printf("\nDigite o nome da cerveja: ");
+    scanf(" %50[^\n]", nome);
+
+    printf("\n--- Resultado da busca por marca ---\n");
+
+    for (int i = 0; i < n; i++)
+    {
+        if (v[i].aktiv == 1 &&
+            strcmp(v[i].marca, nome) == 0)
+        {
+            printf("\nCerveja encontrada!\n");
+            printf("Indice no vetor: %d\n\n", i);
+
+            sehen(v, i);
+
+            encontrou++;
+        }
+    }
+
+    if (encontrou == 0)
+    {
+        printf("\nNenhuma cerveja com esse nome foi encontrada!\n");
+    }
+    else if (encontrou > 1)
+    {
+        printf("\nForam encontradas %d cervejas com essa marca.\n",
+               encontrou);
+    }
+}
+
+
+void SuchenMenu(Bier *v, int n)
+{
+    int op;
+
+    do
+    {
+        printf("\n--- Menu de busca ---\n");
+        printf("1 - Buscar pelo registro\n");
+        printf("2 - Buscar pela marca\n");
+        printf("0 - Voltar\n");
+
+        printf("\nOpcao: ");
+        scanf("%d", &op);
+
+        switch (op)
+        {
+            case 1:
+                SuchenReg(v, n);
+                break;
+
+            case 2:
+                SuchenMarke(v, n);
+                break;
+
+            case 0:
+                printf("\nVoltando ao menu principal...\n");
+                break;
+
+            default:
+                printf("\nOpcao invalida!\n");
+                break;
+        }
+
+    } while (op != 0);
+}
 
 
 void Aendern(Bier *v, int n)
@@ -167,9 +237,9 @@ void Aendern(Bier *v, int n)
 
     int pos = Binaersuchen(v, 0, n - 1, reg);
 
-    if (pos != -1 && reg != 0)
+    if (pos != -1 && v[pos].aktiv == 1)
     {
-        Bier novo;
+        Bier novo = {0};
 
         printf("\nDigite os novos dados:\n");
         entitylesen(&novo);
@@ -210,11 +280,11 @@ void Loeschen(Bier *v, int n)
 
     int pos = Binaersuchen(v, 0, n - 1, reg);
 
-    if (pos != -1 && reg != 0)
+    if (pos != -1 && v[pos].aktiv == 1)
     {
         Deaktivieren(v, pos);
 
-        printf("\nRegistro excluido com sucesso!\n");
+        printf("\nCerveja enviada para a lixeira!\n");
     }
     else
     {
@@ -231,10 +301,11 @@ void Dlist(Bier *v, int n)
 
     for (int i = 0; i < n; i++)
     {
-        if (v[i].reg == 0)
+        if (v[i].aktiv == 0)
         {
-            printf("\nPosicao desativada: %d\n", i);
+            printf("\nIndice: %d\n", i);
             sehen(v, i);
+
             encontrou = 1;
         }
     }
@@ -253,7 +324,7 @@ void Papierkorb(Bier *v, int *n)
 
     for (int i = 0; i < *n; i++)
     {
-        if (v[i].reg != 0)
+        if (v[i].aktiv == 1)
         {
             v[j] = v[i];
             j++;
@@ -282,10 +353,11 @@ void List(Bier *v, int n)
 
     for (int i = 0; i < n; i++)
     {
-        if (v[i].reg != 0)
+        if (v[i].aktiv == 1)
         {
-            printf("\nPosicao: %d\n", i);
+            printf("\nIndice: %d\n", i);
             sehen(v, i);
+
             encontrou = 1;
         }
     }
