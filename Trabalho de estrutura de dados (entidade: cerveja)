@@ -1,4 +1,3 @@
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -60,6 +59,21 @@ void Insertionsort(Bier *v, int n)
 
         v[j + 1] = chave;
     }
+}
+
+
+void InserirOrdenando(Bier *v, int *n, Bier novo)
+{
+    int pos = *n;
+
+    while (pos > 0 && v[pos - 1].reg > novo.reg)
+    {
+        v[pos] = v[pos - 1];
+        pos--;
+    }
+
+    v[pos] = novo;
+    (*n)++;
 }
 
 
@@ -125,10 +139,9 @@ void Einfuegen(Bier **v, int *n, int *kapazitat)
         return;
     }
 
-    (*v)[*n] = novo;
-    (*n)++;
+    InserirOrdenando(*v, n, novo);
 
-    Insertionsort(*v, *n);
+    /*Insertionsort(*v, *n); ERRO QUE FIZ (CORRIGIDO)*/
 
     printf("\nCerveja cadastrada com sucesso!\n");
 }
@@ -184,12 +197,10 @@ void SuchenMarke(Bier *v, int n)
     if (!encontrou)
     {
         printf("\nNenhuma cerveja com esse nome foi encontrada!\n");
+        return 0;
     }
-    else if (quantidade > 1)
-    {
         printf("\nForam encontradas %d cervejas com essa marca.\n",
                quantidade);
-    }
 }
 
 
